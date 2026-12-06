@@ -1,0 +1,11 @@
+copy(a: int[]) returns result: int[] uses tmp, n {
+  tmp, n = pair(a);
+  tmp[n] = 42;
+  assert length(tmp) > n;
+  result = tmp;
+}
+
+pair(a: int[]) returns data: int[], size: int {
+  data = a;
+  size = length(a);
+}

@@ -12,7 +12,7 @@ class Node:
 @dataclass
 class VarDef(Node):
     name: str
-    type: str                      # "int" | "int[]"
+    type: Optional[str]            # None until an unannotated local is inferred
 
 
 @dataclass
@@ -47,6 +47,8 @@ class Block(Node):
 class Assign(Node):
     targets: List[str]             
     value: Node
+    target_positions: list = field(default_factory=list, kw_only=True, repr=False, compare=False)
+    recovered: bool = field(default=False, kw_only=True, repr=False, compare=False)
 
 
 @dataclass
@@ -74,78 +76,84 @@ class Assume(Node):
 
 
 @dataclass
-class IntLit(Node):
+class Expr(Node):
+    # Multiple return values are recorded in declaration order.
+    type: str | list[str] | None = field(default=None, kw_only=True)
+
+
+@dataclass
+class IntLit(Expr):
     value: int
 
 
 @dataclass
-class BoolLit(Node):
+class BoolLit(Expr):
     value: bool
 
 
 @dataclass
-class Var(Node):
+class Var(Expr):
     name: str
 
 
 @dataclass
-class Index(Node):                 # чтение a[i]
+class Index(Expr):
     array: str
     index: Node
 
 
 @dataclass
-class ArrayStore(Node):            # a[i] = v  ==>  a = store(a, i, v)
+class ArrayStore(Expr):
     array: str
     index: Node
     value: Node
 
 
 @dataclass
-class Call(Node):                  # вызов функции (в т.ч. length)
+class Call(Expr):
     name: str
     args: list
 
 
 @dataclass
-class FormulaRef(Node):            # ссылка на формулу (только в предикатах)
+class FormulaRef(Expr):
     name: str
     args: list
 
 
 @dataclass
-class Neg(Node):                   # унарный минус
+class Neg(Expr):
     operand: Node
 
 
 @dataclass
-class Binary(Node):                # + - * /
+class Binary(Expr):
     op: str
     left: Node
     right: Node
 
 
 @dataclass
-class Compare(Node):               # == != < <= > >=
+class Compare(Expr):
     op: str
     left: Node
     right: Node
 
 
 @dataclass
-class Not(Node):
+class Not(Expr):
     operand: Node
 
 
 @dataclass
-class Logical(Node):               # and, or, ->
+class Logical(Expr):
     op: str
     left: Node
     right: Node
 
 
 @dataclass
-class Quantifier(Node):
+class Quantifier(Expr):
     quant: str                     # "forall" | "exists"
     var: VarDef
     body: Node
@@ -158,7 +166,9 @@ def to_dict(node):
     if isinstance(node, Node):
         d = {"node": type(node).__name__, "line": node.line, "col": node.col}
         for f in fields(node):
-            if f.name not in ("line", "col"):
+            if isinstance(node, Expr) and f.name == "type" and node.type is None:
+                continue
+            if f.name not in ("line", "col", "target_positions", "recovered"):
                 d[f.name] = to_dict(getattr(node, f.name))
         return d
     if isinstance(node, list):

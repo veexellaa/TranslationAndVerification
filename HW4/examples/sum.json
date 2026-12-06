@@ -1,0 +1,492 @@
+{
+  "before": {
+    "sum": {
+      "params": [
+        "n"
+      ],
+      "returns": [
+        "r"
+      ],
+      "types": {
+        "n": "int",
+        "r": "int",
+        "i": "int",
+        "step": "int",
+        "unused": "int",
+        "%0": "int",
+        "%1": "int",
+        "%2": "int",
+        "%3": "bool",
+        "%4": "int",
+        "%5": "int"
+      },
+      "blocks": {
+        "B0": [
+          {
+            "op": "mov",
+            "dst": [
+              "r"
+            ],
+            "args": [
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "i"
+            ],
+            "args": [
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "step"
+            ],
+            "args": [
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "unused"
+            ],
+            "args": [
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "-",
+            "dst": [
+              "%0"
+            ],
+            "args": [
+              2,
+              1
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "step"
+            ],
+            "args": [
+              "%0"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "*",
+            "dst": [
+              "%1"
+            ],
+            "args": [
+              "n",
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "unused"
+            ],
+            "args": [
+              "%1"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "+",
+            "dst": [
+              "%2"
+            ],
+            "args": [
+              "n",
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "i"
+            ],
+            "args": [
+              "%2"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "r"
+            ],
+            "args": [
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "jmp",
+            "dst": [],
+            "args": [],
+            "labels": [
+              "B1"
+            ],
+            "callee": null
+          }
+        ],
+        "B1": [
+          {
+            "op": ">",
+            "dst": [
+              "%3"
+            ],
+            "args": [
+              "i",
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "br",
+            "dst": [],
+            "args": [
+              "%3"
+            ],
+            "labels": [
+              "B2",
+              "B3"
+            ],
+            "callee": null
+          }
+        ],
+        "B2": [
+          {
+            "op": "+",
+            "dst": [
+              "%4"
+            ],
+            "args": [
+              "r",
+              "i"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "r"
+            ],
+            "args": [
+              "%4"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "-",
+            "dst": [
+              "%5"
+            ],
+            "args": [
+              "i",
+              "step"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "i"
+            ],
+            "args": [
+              "%5"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "jmp",
+            "dst": [],
+            "args": [],
+            "labels": [
+              "B1"
+            ],
+            "callee": null
+          }
+        ],
+        "B3": [
+          {
+            "op": "ret",
+            "dst": [],
+            "args": [
+              "r"
+            ],
+            "labels": [],
+            "callee": null
+          }
+        ]
+      },
+      "cfg": {
+        "B0": [
+          "B1"
+        ],
+        "B1": [
+          "B2",
+          "B3"
+        ],
+        "B2": [
+          "B1"
+        ],
+        "B3": []
+      },
+      "conflicts": {
+        "%0": [],
+        "%1": [],
+        "%2": [],
+        "%3": [],
+        "%4": [],
+        "%5": []
+      },
+      "colors": {
+        "%0": 0,
+        "%1": 0,
+        "%2": 0,
+        "%3": 0,
+        "%4": 0,
+        "%5": 0
+      },
+      "metrics": {
+        "instructions": 20,
+        "temporaries": 6,
+        "colors": 1
+      }
+    }
+  },
+  "after": {
+    "sum": {
+      "params": [
+        "n"
+      ],
+      "returns": [
+        "r"
+      ],
+      "types": {
+        "n": "int",
+        "r": "int",
+        "i": "int",
+        "step": "int",
+        "unused": "int",
+        "%2": "int",
+        "%3": "bool",
+        "%4": "int",
+        "%5": "int"
+      },
+      "blocks": {
+        "B0": [
+          {
+            "op": "mov",
+            "dst": [
+              "step"
+            ],
+            "args": [
+              1
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "%2"
+            ],
+            "args": [
+              "n"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "i"
+            ],
+            "args": [
+              "%2"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "r"
+            ],
+            "args": [
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "jmp",
+            "dst": [],
+            "args": [],
+            "labels": [
+              "B1"
+            ],
+            "callee": null
+          }
+        ],
+        "B1": [
+          {
+            "op": ">",
+            "dst": [
+              "%3"
+            ],
+            "args": [
+              "i",
+              0
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "br",
+            "dst": [],
+            "args": [
+              "%3"
+            ],
+            "labels": [
+              "B2",
+              "B3"
+            ],
+            "callee": null
+          }
+        ],
+        "B2": [
+          {
+            "op": "+",
+            "dst": [
+              "%4"
+            ],
+            "args": [
+              "r",
+              "i"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "r"
+            ],
+            "args": [
+              "%4"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "-",
+            "dst": [
+              "%5"
+            ],
+            "args": [
+              "i",
+              "step"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "mov",
+            "dst": [
+              "i"
+            ],
+            "args": [
+              "%5"
+            ],
+            "labels": [],
+            "callee": null
+          },
+          {
+            "op": "jmp",
+            "dst": [],
+            "args": [],
+            "labels": [
+              "B1"
+            ],
+            "callee": null
+          }
+        ],
+        "B3": [
+          {
+            "op": "ret",
+            "dst": [],
+            "args": [
+              "r"
+            ],
+            "labels": [],
+            "callee": null
+          }
+        ]
+      },
+      "cfg": {
+        "B0": [
+          "B1"
+        ],
+        "B1": [
+          "B2",
+          "B3"
+        ],
+        "B2": [
+          "B1"
+        ],
+        "B3": []
+      },
+      "conflicts": {
+        "%2": [],
+        "%3": [],
+        "%4": [],
+        "%5": []
+      },
+      "colors": {
+        "%2": 0,
+        "%3": 0,
+        "%4": 0,
+        "%5": 0
+      },
+      "metrics": {
+        "instructions": 13,
+        "temporaries": 4,
+        "colors": 1
+      }
+    }
+  }
+}

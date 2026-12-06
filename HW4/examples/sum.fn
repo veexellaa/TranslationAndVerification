@@ -1,0 +1,10 @@
+sum(n: int) returns r: int uses i, step, unused {
+  step = 2 - 1;
+  unused = n * 0;
+  i = n + 0;
+  r = 0;
+  while (i > 0) {
+    r = r + i;
+    i = i - step;
+  }
+}

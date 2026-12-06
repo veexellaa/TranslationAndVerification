@@ -1,4 +1,5 @@
 import sys
+from bisect import bisect_left
 
 from . import ast as A
 from .sortcheck import check_module, check_expr
@@ -48,10 +49,12 @@ class InternalLoopError(RuntimeError):
 
 
 class Parser:
-    def __init__(self, tokens, diags):
+    def __init__(self, tokens, diags, infer_locals=False):
+        self.infer_locals = infer_locals
         self.toks = tokens
         self.i = 0
         self.diags = diags
+        self.lexical_positions = [(d.line, d.col) for d in diags if d.phase == "lexical"]
         self.steps = 0
         self.step_limit = 50 * len(tokens) + 1000
 
@@ -161,7 +164,7 @@ class Parser:
         self.advance()
         returns = self.parse_var_defs()
         ensures = self.parse_expr() if self.accept("KW_ENSURES") else None
-        uses = self.parse_var_defs() if self.accept("KW_USES") else []
+        uses = self.parse_var_defs(self.infer_locals) if self.accept("KW_USES") else []
         if not self.at(*STMT_START):
             self.fail(f"ожидалось тело функции (оператор или блок), найдено {found(self.tok)}")
         body = self.parse_statement()
@@ -176,14 +179,16 @@ class Parser:
         self.expect("RPAREN", "(конец списка параметров)")
         return params
 
-    def parse_var_defs(self):
-        defs = [self.parse_var_def()]
+    def parse_var_defs(self, optional_type=False):
+        defs = [self.parse_var_def(optional_type)]
         while self.accept("COMMA"):
-            defs.append(self.parse_var_def())
+            defs.append(self.parse_var_def(optional_type))
         return defs
 
-    def parse_var_def(self):
+    def parse_var_def(self, optional_type=False):
         name = self.expect("IDENT", "(имя переменной)")
+        if optional_type and not self.at("COLON"):
+            return A.VarDef(name.lexeme, None, **self.pos(name))
         self.expect("COLON", "(после имени переменной)")
         self.expect("KW_INT", "(тип: int или int[])")
         typ = "int"
@@ -203,7 +208,13 @@ class Parser:
         if k in ("KW_ASSERT", "KW_ASSUME"):
             return self.parse_assert()
         if k == "IDENT":
-            return self.parse_assign()
+            stmt = self.parse_assign()
+            if self.infer_locals and self.lexical_positions:
+                i = bisect_left(self.lexical_positions, (stmt.line, stmt.col))
+                end = self.toks[self.i - 1]
+                stmt.recovered = (i < len(self.lexical_positions) and
+                                  self.lexical_positions[i] <= (end.line, end.col))
+            return stmt
         hint = " ('else' без 'if')" if k == "KW_ELSE" else ""
         self.fail(f"ожидался оператор (присваивание, if, while, assert, assume или блок), "
                   f"найдено {found(self.tok)}{hint}")
@@ -283,16 +294,17 @@ class Parser:
             store = A.ArrayStore(name.lexeme, index, value, line=name.line, col=name.col)
             return A.Assign([name.lexeme], store, line=name.line, col=name.col)
         if self.at("COMMA"):                                        # x, y = f(...);
-            names = [name.lexeme]
+            targets = [name]
             while self.accept("COMMA"):
-                names.append(self.expect("IDENT", "(имя переменной в кортежном присваивании)").lexeme)
+                targets.append(self.expect("IDENT", "(имя переменной в кортежном присваивании)"))
             self.expect("ASSIGN", "(кортежное присваивание)")
             value = self.parse_expr()
             if not isinstance(value, A.Call):
                 self.report(_tok_at(value),
                             "в кортежном присваивании справа должен быть вызов функции")
             self.expect("SEMI", "в конце присваивания")
-            return A.Assign(names, value, line=name.line, col=name.col)
+            return A.Assign([t.lexeme for t in targets], value, **self.pos(name),
+                            target_positions=[(t.line, t.col) for t in targets])
         self.fail(f"ожидалось '=', '[' или ',' после '{name.lexeme}', найдено {found(self.tok)}")
 
     def parse_expr(self):
@@ -364,7 +376,11 @@ class Parser:
         k = t.kind
         if k == "INT":
             self.advance()
-            return A.IntLit(int(t.lexeme), line=t.line, col=t.col)
+            try:
+                value = int(t.lexeme)
+            except ValueError:
+                self.fail("целочисленный литерал превышает предел преобразования Python", t)
+            return A.IntLit(value, line=t.line, col=t.col)
         if k in ("KW_TRUE", "KW_FALSE"):
             self.advance()
             return A.BoolLit(k == "KW_TRUE", line=t.line, col=t.col)
@@ -428,10 +444,10 @@ def _finish(diags):
     return diags
 
 
-def parse_program(text):
+def parse_program(text, *, infer_locals=False):
     diags = []
     toks = tokenize(text, diags)
-    p = Parser(toks, diags)
+    p = Parser(toks, diags, infer_locals)
     module = A.Module([], line=1, col=1)
     old_limit = sys.getrecursionlimit()
     sys.setrecursionlimit(max(old_limit, 20000))
@@ -445,7 +461,14 @@ def parse_program(text):
         diags.append(Diagnostic(t.line, t.col, "слишком глубокая вложенность выражений"))
     finally:
         sys.setrecursionlimit(old_limit)
-    check_module(module, diags)
+    checked = []
+    for decl in module.decls:
+        try:
+            check_module(A.Module([decl]), diags)
+            checked.append(decl)
+        except RecursionError:
+            diags.append(Diagnostic(decl.line, decl.col, "слишком глубокая вложенность при проверке выражений"))
+    module.decls = checked
     return module, _finish(diags)
 
 
