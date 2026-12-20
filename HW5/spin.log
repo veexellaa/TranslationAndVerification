@@ -1,0 +1,352 @@
+Spin Version 6.5.1 -- 20 December 2019
+ltl mutex: [] (! ((inside[0]) && (inside[1])))
+ltl ownership: [] (((! (inside[0])) || (want[0])) && ((! (inside[1])) || (want[1])))
+ltl turn_owner: [] (((! ((inside[0]) && (want[1]))) || ((turn==0))) && ((! ((inside[1]) && (want[0]))) || ((turn==1))))
+ltl response0: [] ((! (want[0])) || (<> (inside[0])))
+ltl response1: [] ((! (want[1])) || (<> (inside[1])))
+  the model contains 5 never claims: response1, response0, turn_owner, ownership, mutex
+  only one claim is used in a verification run
+  choose which one with ./pan -a -N name (defaults to -N mutex)
+  or use e.g.: spin -search -ltl mutex peterson.pml
+
+
+mutex unrestricted
+pan: ltl formula mutex
+
+(Spin Version 6.5.1 -- 20 December 2019)
+
+Full statespace search for:
+	never claim         	+ (mutex)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness disabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 36 byte, depth reached 35, errors: 0
+       26 states, stored
+       33 states, matched
+       59 transitions (= stored+matched)
+        0 atomic steps
+hash conflicts:         0 (resolved)
+
+Stats on memory usage (in Megabytes):
+    0.001	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.285	actual memory usage for states
+    2.000	memory used for hash table (-w18)
+    0.534	memory used for DFS stack (-m10000)
+    2.730	total actual memory usage
+
+
+unreached in proctype Worker
+	peterson.pml:15, state 13, "-end-"
+	(1 of 13 states)
+unreached in claim mutex
+	_spin_nvr.tmp:8, state 10, "-end-"
+	(1 of 10 states)
+
+pan: elapsed time 0 seconds
+
+ownership unrestricted
+pan: ltl formula ownership
+
+(Spin Version 6.5.1 -- 20 December 2019)
+
+Full statespace search for:
+	never claim         	+ (ownership)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness disabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 36 byte, depth reached 35, errors: 0
+       26 states, stored
+       33 states, matched
+       59 transitions (= stored+matched)
+        0 atomic steps
+hash conflicts:         0 (resolved)
+
+Stats on memory usage (in Megabytes):
+    0.001	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.285	actual memory usage for states
+    2.000	memory used for hash table (-w18)
+    0.534	memory used for DFS stack (-m10000)
+    2.730	total actual memory usage
+
+
+unreached in proctype Worker
+	peterson.pml:15, state 13, "-end-"
+	(1 of 13 states)
+unreached in claim ownership
+	_spin_nvr.tmp:17, state 10, "-end-"
+	(1 of 10 states)
+
+pan: elapsed time 0 seconds
+
+turn_owner unrestricted
+pan: ltl formula turn_owner
+pan:1: assertion violated  !( !((( !((inside[0]&&want[1]))||(turn==0))&&( !((inside[1]&&want[0]))||(turn==1))))) (at depth 10)
+pan: wrote peterson.pml.trail
+
+(Spin Version 6.5.1 -- 20 December 2019)
+Warning: Search not completed
+
+Full statespace search for:
+	never claim         	+ (turn_owner)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness disabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 36 byte, depth reached 10, errors: 1
+        6 states, stored
+        3 states, matched
+        9 transitions (= stored+matched)
+        0 atomic steps
+hash conflicts:         0 (resolved)
+
+Stats on memory usage (in Megabytes):
+    0.000	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.285	actual memory usage for states
+    2.000	memory used for hash table (-w18)
+    0.534	memory used for DFS stack (-m10000)
+    2.730	total actual memory usage
+
+
+
+pan: elapsed time 0.001 seconds
+
+ltl mutex: [] (! ((inside[0]) && (inside[1])))
+ltl ownership: [] (((! (inside[0])) || (want[0])) && ((! (inside[1])) || (want[1])))
+ltl turn_owner: [] (((! ((inside[0]) && (want[1]))) || ((turn==0))) && ((! ((inside[1]) && (want[0]))) || ((turn==1))))
+ltl response0: [] ((! (want[0])) || (<> (inside[0])))
+ltl response1: [] ((! (want[1])) || (<> (inside[1])))
+starting claim 3
+Never claim moves to line 22	[(1)]
+  2:	proc  1 (Worker:1) peterson.pml:9 (state 3)	[want[_pid] = 1]
+		want[0] = 0
+		want[1] = 1
+  4:	proc  1 (Worker:1) peterson.pml:10 (state 4)	[turn = (1-_pid)]
+  6:	proc  1 (Worker:1) peterson.pml:11 (state 5)	[((!(want[(1-_pid)])||(turn==_pid)))]
+  8:	proc  1 (Worker:1) peterson.pml:12 (state 6)	[inside[_pid] = 1]
+		inside[0] = 0
+		inside[1] = 1
+ 10:	proc  0 (Worker:1) peterson.pml:9 (state 3)	[want[_pid] = 1]
+		want[0] = 1
+		want[1] = 1
+spin: _spin_nvr.tmp:21, Error: assertion violated
+spin: text of failed assertion: assert(!(!(((!((inside[0]&&want[1]))||(turn==0))&&(!((inside[1]&&want[0]))||(turn==1))))))
+Never claim moves to line 21	[assert(!(!(((!((inside[0]&&want[1]))||(turn==0))&&(!((inside[1]&&want[0]))||(turn==1))))))]
+spin: trail ends after 11 steps
+#processes: 2
+		want[0] = 1
+		want[1] = 1
+		inside[0] = 0
+		inside[1] = 1
+		turn = 0
+ 11:	proc  1 (Worker:1) peterson.pml:13 (state 9)
+ 11:	proc  0 (Worker:1) peterson.pml:10 (state 4)
+ 11:	proc  - (turn_owner:1) _spin_nvr.tmp:20 (state 6)
+2 processes created
+
+response0 unrestricted
+pan: ltl formula response0
+pan:1: acceptance cycle (at depth 12)
+pan: wrote peterson.pml.trail
+
+(Spin Version 6.5.1 -- 20 December 2019)
+Warning: Search not completed
+
+Full statespace search for:
+	never claim         	+ (response0)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness disabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 36 byte, depth reached 13, errors: 1
+        7 states, stored
+        3 states, matched
+       10 transitions (= stored+matched)
+        0 atomic steps
+hash conflicts:         0 (resolved)
+
+Stats on memory usage (in Megabytes):
+    0.000	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.285	actual memory usage for states
+    2.000	memory used for hash table (-w18)
+    0.534	memory used for DFS stack (-m10000)
+    2.730	total actual memory usage
+
+
+
+pan: elapsed time 0.001 seconds
+
+ltl mutex: [] (! ((inside[0]) && (inside[1])))
+ltl ownership: [] (((! (inside[0])) || (want[0])) && ((! (inside[1])) || (want[1])))
+ltl turn_owner: [] (((! ((inside[0]) && (want[1]))) || ((turn==0))) && ((! ((inside[1]) && (want[0]))) || ((turn==1))))
+ltl response0: [] ((! (want[0])) || (<> (inside[0])))
+ltl response1: [] ((! (want[1])) || (<> (inside[1])))
+starting claim 4
+Never claim moves to line 31	[(1)]
+  2:	proc  1 (Worker:1) peterson.pml:9 (state 3)	[want[_pid] = 1]
+		want[0] = 0
+		want[1] = 1
+  4:	proc  1 (Worker:1) peterson.pml:10 (state 4)	[turn = (1-_pid)]
+  6:	proc  1 (Worker:1) peterson.pml:11 (state 5)	[((!(want[(1-_pid)])||(turn==_pid)))]
+  8:	proc  1 (Worker:1) peterson.pml:12 (state 6)	[inside[_pid] = 1]
+		inside[0] = 0
+		inside[1] = 1
+ 10:	proc  0 (Worker:1) peterson.pml:9 (state 3)	[want[_pid] = 1]
+		want[0] = 1
+		want[1] = 1
+Never claim moves to line 30	[((!(!(want[0]))&&!(inside[0])))]
+ 12:	proc  1 (Worker:1) peterson.pml:13 (state 9)	[inside[_pid] = 0]
+		inside[0] = 0
+		inside[1] = 0
+ 12:	proc  1 (Worker:1) peterson.pml:13 (state 8)	[want[_pid] = 0]
+		want[0] = 1
+		want[1] = 0
+		inside[0] = 0
+		inside[1] = 0
+  <<<<<START OF CYCLE>>>>>
+Never claim moves to line 35	[(!(inside[0]))]
+ 14:	proc  1 (Worker:1) peterson.pml:8 (state 1)	[idle = !(idle)]
+ 14:	proc  1 (Worker:1) peterson.pml:8 (state 2)	[idle = !(idle)]
+spin: trail ends after 14 steps
+#processes: 2
+		want[0] = 1
+		want[1] = 0
+		inside[0] = 0
+		inside[1] = 0
+		turn = 0
+ 14:	proc  1 (Worker:1) peterson.pml:7 (state 10)
+ 14:	proc  0 (Worker:1) peterson.pml:10 (state 4)
+ 14:	proc  - (response0:1) _spin_nvr.tmp:34 (state 10)
+2 processes created
+
+response0 fair
+pan: ltl formula response0
+
+(Spin Version 6.5.1 -- 20 December 2019)
+
+Full statespace search for:
+	never claim         	+ (response0)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness enabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 36 byte, depth reached 37, errors: 0
+       44 states, stored (82 visited)
+       97 states, matched
+      179 transitions (= visited+matched)
+        0 atomic steps
+hash conflicts:         0 (resolved)
+
+Stats on memory usage (in Megabytes):
+    0.002	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.285	actual memory usage for states
+    2.000	memory used for hash table (-w18)
+    0.534	memory used for DFS stack (-m10000)
+    2.730	total actual memory usage
+
+
+unreached in proctype Worker
+	peterson.pml:15, state 13, "-end-"
+	(1 of 13 states)
+unreached in claim response0
+	_spin_nvr.tmp:37, state 13, "-end-"
+	(1 of 13 states)
+
+pan: elapsed time 0 seconds
+
+response1 unrestricted
+pan: ltl formula response1
+pan:1: acceptance cycle (at depth 6)
+pan: wrote peterson.pml.trail
+
+(Spin Version 6.5.1 -- 20 December 2019)
+Warning: Search not completed
+
+Full statespace search for:
+	never claim         	+ (response1)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness disabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 36 byte, depth reached 8, errors: 1
+        5 states, stored
+        1 states, matched
+        6 transitions (= stored+matched)
+        0 atomic steps
+hash conflicts:         0 (resolved)
+
+Stats on memory usage (in Megabytes):
+    0.000	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.285	actual memory usage for states
+    2.000	memory used for hash table (-w18)
+    0.534	memory used for DFS stack (-m10000)
+    2.730	total actual memory usage
+
+
+
+pan: elapsed time 0.001 seconds
+
+ltl mutex: [] (! ((inside[0]) && (inside[1])))
+ltl ownership: [] (((! (inside[0])) || (want[0])) && ((! (inside[1])) || (want[1])))
+ltl turn_owner: [] (((! ((inside[0]) && (want[1]))) || ((turn==0))) && ((! ((inside[1]) && (want[0]))) || ((turn==1))))
+ltl response0: [] ((! (want[0])) || (<> (inside[0])))
+ltl response1: [] ((! (want[1])) || (<> (inside[1])))
+starting claim 5
+Never claim moves to line 42	[(1)]
+  2:	proc  1 (Worker:1) peterson.pml:9 (state 3)	[want[_pid] = 1]
+		want[0] = 0
+		want[1] = 1
+Never claim moves to line 41	[((!(!(want[1]))&&!(inside[1])))]
+  4:	proc  1 (Worker:1) peterson.pml:10 (state 4)	[turn = (1-_pid)]
+Never claim moves to line 46	[(!(inside[1]))]
+  6:	proc  1 (Worker:1) peterson.pml:11 (state 5)	[((!(want[(1-_pid)])||(turn==_pid)))]
+  <<<<<START OF CYCLE>>>>>
+  8:	proc  0 (Worker:1) peterson.pml:8 (state 1)	[idle = !(idle)]
+  8:	proc  0 (Worker:1) peterson.pml:8 (state 2)	[idle = !(idle)]
+spin: trail ends after 8 steps
+#processes: 2
+		want[0] = 0
+		want[1] = 1
+		inside[0] = 0
+		inside[1] = 0
+		turn = 0
+  8:	proc  1 (Worker:1) peterson.pml:12 (state 6)
+  8:	proc  0 (Worker:1) peterson.pml:7 (state 10)
+  8:	proc  - (response1:1) _spin_nvr.tmp:45 (state 10)
+2 processes created
+
+response1 fair
+pan: ltl formula response1
+
+(Spin Version 6.5.1 -- 20 December 2019)
+
+Full statespace search for:
+	never claim         	+ (response1)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness enabled)
+	invalid end states	- (disabled by never claim)
+
+State-vector 36 byte, depth reached 35, errors: 0
+       44 states, stored (79 visited)
+      101 states, matched
+      180 transitions (= visited+matched)
+        0 atomic steps
+hash conflicts:         0 (resolved)
+
+Stats on memory usage (in Megabytes):
+    0.002	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.285	actual memory usage for states
+    2.000	memory used for hash table (-w18)
+    0.534	memory used for DFS stack (-m10000)
+    2.730	total actual memory usage
+
+
+unreached in proctype Worker
+	peterson.pml:15, state 13, "-end-"
+	(1 of 13 states)
+unreached in claim response1
+	_spin_nvr.tmp:48, state 13, "-end-"
+	(1 of 13 states)
+
+pan: elapsed time 0 seconds

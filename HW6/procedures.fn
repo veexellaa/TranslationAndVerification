@@ -1,0 +1,47 @@
+maximum(a:int, b:int)
+  requires true
+  returns r:int
+  ensures r >= a and r >= b and (r == a or r == b)
+{
+  if (a >= b) r = a; else r = b;
+}
+
+distance(a:int, b:int)
+  requires a >= 0 and b >= 0
+  returns r:int
+  ensures r >= 0 and (r == a-b or r == b-a)
+{
+  r = a-b;
+  if (r < 0) r = -r;
+}
+
+triangle(n:int)
+  requires 0 <= n and n <= 65535
+  returns s:int
+  ensures 2*s == n*(n+1)
+  uses i
+{
+  s = 0;
+  i = 0;
+  while (i < n)
+    invariant 0 <= i and i <= n and 2*s == i*(i+1)
+  {
+    i = i+1;
+    s = s+i;
+  }
+}
+
+divide(a:int, b:int)
+  requires a >= 0 and b > 0
+  returns q:int, r:int
+  ensures a == b*q+r and 0 <= r and r < b
+{
+  q = 0;
+  r = a;
+  while (r >= b)
+    invariant a == b*q+r and q >= 0 and r >= 0 and b > 0
+  {
+    r = r-b;
+    q = q+1;
+  }
+}
