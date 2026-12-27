@@ -4,7 +4,7 @@
 
 ## Быстрый запуск
 
-Нужен Python 3.10+ без сторонних пакетов. Для запуска на JVM и тестов нужен JDK с командами `java`, `javac`, `javap`, `jar` в PATH. Проверено на Python 3.14 и JDK 27 в Windows. Команды выполняются из корня репозитория. В PowerShell вместо `python` можно использовать `py -3`.
+Нужен Python 3.10+ без сторонних пакетов. Для запуска на JVM и тестов нужен JDK с командами `java`, `javac`, `javap` в PATH. Проверено на Python 3.14 и JDK 27 в Windows. Команды выполняются из корня репозитория. В PowerShell вместо `python` можно использовать `py -3`.
 
 ```sh
 python -m project project/examples/Demo.funny
@@ -30,13 +30,13 @@ python -m project project/examples/Demo.funny --run factorial 6
 
 ## Рантайм
 
-Для автономного запуска в репозитории есть [совместимая реализация ImmutableIntArray](project/runtime/ImmutableIntArray.java). Для проверки с учебным JAR передайте путь к нему. Файл JAR поставляется отдельно.
+CLI и тесты по умолчанию используют [funny-runtime.jar](project/runtime/funny-runtime.jar) из [репозитория курса](https://github.com/nsu-fit/TVDSL/blob/main/project/runtime/funny-runtime.jar). Для запуска с другой версией можно указать путь явно.
 
 ```sh
 python -m project project/examples/Demo.funny --runtime funny-runtime.jar --run grow
 ```
 
-При вызове из собственного Java-кода добавьте каталог результата и JAR в classpath (`build;funny-runtime.jar` в Windows, `build:funny-runtime.jar` в Linux/macOS). Класс размещается в безымянном пакете. Точка входа для Java, например, — `Demo.divide(17, 5)`. Для работы без JAR можно собрать класс массива командой `javac -d build project/runtime/ImmutableIntArray.java`.
+При вызове из собственного Java-кода добавьте каталог результата и JAR в classpath (`build;project/runtime/funny-runtime.jar` в Windows, `build:project/runtime/funny-runtime.jar` в Linux/macOS). Класс размещается в безымянном пакете. Пример вызова из Java — `Demo.divide(17, 5)`.
 
 ## Отчёт по этапам
 
@@ -89,4 +89,4 @@ python -m unittest discover -s HW4/tests -v
 python -m unittest discover -s project/tests -v
 ```
 
-В [тестах JVM](project/tests/test_jvm.py) проверяются ABI через javap, результаты с оптимизациями и без них, короткое замыкание, рекурсия, переполнение, копирование и рост массивов, многозначный возврат, ошибки компиляции и исключения JVM. Для проверки внешнего classpath тест собирает временный JAR из включённого исходника рантайма.
+В [тестах JVM](project/tests/test_jvm.py) проверяются ABI через javap, результаты с оптимизациями и без них, короткое замыкание, рекурсия, переполнение, копирование и рост массивов, многозначный возврат, ошибки компиляции и исключения JVM. Тест CLI запускает программу с учебным JAR по умолчанию и с явным флагом `--runtime`.

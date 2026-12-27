@@ -6,21 +6,16 @@ import tempfile
 
 from .compiler import compile_source
 
+RUNTIME_DIR = Path(__file__).resolve().with_name("runtime")
+
 
 def run_class(target, runtime, call):
-    sources = Path(__file__).with_name("runtime")
+    if not runtime.is_file():
+        raise ValueError(f"Файл рантайма не найден: {runtime}")
     with tempfile.TemporaryDirectory() as work:
-        javac = ["javac", "-d", work, "-encoding", "UTF-8"]
-        classpath = [work]
-        if runtime:
-            if not runtime.is_file():
-                raise ValueError(f"Файл рантайма не найден: {runtime}")
-            javac.extend(["-classpath", str(runtime)])
-            classpath.append(str(runtime.resolve()))
-        else:
-            javac.append(str(sources / "ImmutableIntArray.java"))
-        subprocess.run([*javac, sources / "FunnyRunner.java"], check=True)
-        classpath.append(str(target.parent.resolve()))
+        subprocess.run(["javac", "-d", work, "-encoding", "UTF-8", "-classpath", runtime,
+                        RUNTIME_DIR / "FunnyRunner.java"], check=True)
+        classpath = [work, str(runtime.resolve()), str(target.parent.resolve())]
         return subprocess.run(["java", "-Xverify:all", "-cp", os.pathsep.join(classpath),
                                "FunnyRunner", target.stem, *call]).returncode
 
@@ -30,7 +25,8 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("-d", "--out", type=Path, default=Path("build"))
     parser.add_argument("--class-name", help="по умолчанию имя исходного файла без расширения")
-    parser.add_argument("--runtime", type=Path, help="путь к funny-runtime.jar для запуска")
+    parser.add_argument("--runtime", type=Path, default=RUNTIME_DIR / "funny-runtime.jar",
+                        help="путь к JAR для замены встроенного рантайма")
     parser.add_argument("--runtime-asserts", action="store_true")
     parser.add_argument("--no-opt", action="store_true")
     parser.add_argument("--run", nargs="+", metavar="ARG", help="имя функции и её аргументы")

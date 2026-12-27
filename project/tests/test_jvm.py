@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +12,7 @@ from project.compiler import compile_source
 ROOT = Path(__file__).resolve().parents[2]
 DEMO = ROOT / "project/examples/Demo.funny"
 RUNTIME = ROOT / "project/runtime"
+JAR = RUNTIME / "funny-runtime.jar"
 
 
 class JVMTests(unittest.TestCase):
@@ -19,7 +21,7 @@ class JVMTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.out = Path(temp.name)
-        subprocess.run(["javac", "-d", cls.out, *RUNTIME.glob("*.java")], check=True)
+        subprocess.run(["javac", "-cp", JAR, "-d", cls.out, RUNTIME / "FunnyRunner.java"], check=True)
         demo = DEMO.read_text(encoding="utf-8")
         for name, optimized, checked in [
             ("Plain", False, False), ("Demo", True, False), ("Checked", True, True)
@@ -31,7 +33,8 @@ class JVMTests(unittest.TestCase):
         (cls.out / f"{name}.class").write_bytes(compile_source(source, name, **options))
 
     def invoke(self, name, method, *args, error=None):
-        run = subprocess.run(["java", "-Xverify:all", "-cp", self.out, "FunnyRunner",
+        classpath = os.pathsep.join(map(str, (JAR, self.out)))
+        run = subprocess.run(["java", "-Xverify:all", "-cp", classpath, "FunnyRunner",
                               name, method, *map(str, args)], capture_output=True, text=True, timeout=15)
         if error:
             self.assertNotEqual(run.returncode, 0)
@@ -125,12 +128,11 @@ class JVMTests(unittest.TestCase):
                 compile_source(source, "Bad")
 
     def test_cli_with_jar(self):
-        jar = self.out / "runtime.jar"
-        subprocess.run(["jar", "cf", jar, "-C", self.out, "ImmutableIntArray.class"], check=True)
         target = self.out / "external"
-        command = [sys.executable, "-B", "-m", "project", DEMO, "-d", target,
-                   "--runtime", jar, "--run", "copy", "[5,6]"]
-        run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-        self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertEqual(json.loads(run.stdout), [5, 10, 2])
+        for flags in ([], ["--runtime", JAR]):
+            command = [sys.executable, "-B", "-m", "project", DEMO, "-d", target,
+                       *flags, "--run", "copy", "[5,6]"]
+            run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(json.loads(run.stdout), [5, 10, 2])
         self.assertEqual(list(target.iterdir()), [target / "Demo.class"])
