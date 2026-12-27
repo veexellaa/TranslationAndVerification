@@ -113,6 +113,44 @@ class JVMTests(unittest.TestCase):
             compile_source("f() returns r:int { assert forall(i:int | true); }",
                            "Quant", runtime_asserts=True)
 
+    def test_course_examples(self):
+        self.build("Course", """
+          in_range(x:int) => x >= 0 → x < 10;
+          split(x:int) returns a:int,b:int { a=x/2; b=x-a; }
+          sum_parts(n:int) returns r:int {
+            // Суммируем части → проверяем результат
+            left_part,right_part=split(n);
+            i=0;
+            r=right_part;
+            while (i<left_part) invariant i>=0 { r=r+1; i=i+1; }
+            assert in_range(r);
+          }
+          array_copy(a:int[]) returns b:int[] {
+            tmp=a; tmp[0]=42; b=tmp;
+          }
+        """, runtime_asserts=True)
+        self.assertEqual(self.invoke("Course", "sum_parts", 9), 9)
+        self.invoke("Course", "sum_parts", 10, error="AssertionError")
+        self.assertEqual(self.invoke("Course", "array_copy", [1, 2]), [42, 2])
+
+    def test_scope_and_strict_mode(self):
+        nested = "f() returns r:int { assert forall(j:int | exists(j:int | j>0)); }"
+        compile_source(nested, "Scoped")
+        for src in [nested, "f() returns r:int { v=1; r=v; }", "safe_div() returns r:int {}"]:
+            with self.subTest(src=src), self.assertRaises(ValueError):
+                compile_source(src, "Strict", strict=True)
+        for src in [
+            "f(n:int) returns r:int { while (n>0) n=n-1; }",
+            "f() returns r:int { r=i; i=0; }",
+            "f() returns r:int uses i { i=1; j=i; }",
+            "f(n:int) returns r:int { assert forall(n:int | true); }",
+            "f() returns r:int { x=1; x[0]=2; }",
+        ]:
+            with self.subTest(src=src), self.assertRaises(ValueError):
+                compile_source(src, "Invalid")
+        with self.assertRaisesRegex(ValueError, "2:9:"):
+            compile_source("f() returns r:int { // комментарий\r\n  r =   missing; }", "Position")
+
     def test_diagnostics(self):
         for source in [
             "f() returns n:int { n=1 }",

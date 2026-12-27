@@ -50,12 +50,12 @@ class CheckedBuilder(Builder):
         super().statement(s)
 
 
-def compile_source(text, name, *, runtime_asserts=False, optimize_ir=True):
+def compile_source(text, name, *, runtime_asserts=False, optimize_ir=True, strict=False):
     if not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", name) or name in {
         "ImmutableIntArray", "FunnyRunner"
     }:
         raise ValueError("Недопустимое или зарезервированное имя класса. Задайте --class-name")
-    module, errors = analyze(text)
+    module, errors = analyze(text, course=not strict)
     if errors:
         raise ValueError("\n".join(map(str, errors)))
     formulas = {d.name: d for d in module.decls if isinstance(d, A.Formula)}

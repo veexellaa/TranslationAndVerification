@@ -23,7 +23,8 @@ class Signature:
 
 
 class Checker:
-    def __init__(self, diagnostics):
+    def __init__(self, diagnostics, *, course=False):
+        self.course = course
         self.diagnostics = diagnostics
         self.signatures = {"length": Signature([ARRAY], INT)}
         self.readonly = set()
@@ -55,6 +56,7 @@ class Checker:
 
     def declaration(self, decl):
         scope = {}
+        self.scope = scope
         self.declare(scope, decl.params)
         self.readonly = set(scope)
         if isinstance(decl, A.Formula):
@@ -66,6 +68,7 @@ class Checker:
         if decl.ensures:
             self.expected(decl.ensures, scope, BOOL)
         self.declare(scope, decl.uses)
+        self.implicit = decl.uses if self.course and not decl.uses else None
         self.statement(decl.body, scope)
         for var in decl.uses:
             if var.type is None and scope[var.name] is var:
@@ -121,6 +124,9 @@ class Checker:
             return (ARRAY if store else INT) if valid and index_ok and value_ok else ERROR
         if isinstance(e, A.Quantifier):
             inner = scope.copy()
+            if self.course and e.var.name not in self.scope:
+                # Only a binding from an enclosing quantifier can be shadowed.
+                inner.pop(e.var.name, None)
             self.declare(inner, [e.var])
             return BOOL if self.expected(e.body, inner, BOOL) else ERROR
         if isinstance(e, (A.Neg, A.Not)):
@@ -174,6 +180,13 @@ class Checker:
             self.statement(s.body, scope)
 
     def assign(self, s, scope):
+        if self.implicit is not None:
+            for i, name in enumerate(s.targets):
+                if name not in scope:
+                    line, col = s.target_positions[i] if s.target_positions else (s.line, s.col)
+                    var = A.VarDef(name, None, line=line, col=col)
+                    scope[name] = var
+                    self.implicit.append(var)
         result = self.expression(s.value, scope, multiple=len(s.targets) > 1)
         types = result if isinstance(result, list) else [result]
         valid = result != ERROR
@@ -205,8 +218,8 @@ class Checker:
                 scope[name].type = typ
 
 
-def analyze(text):
-    module, diagnostics = parse_program(text, infer_locals=True)
-    Checker(diagnostics).module(module)
+def analyze(text, *, course=False):
+    module, diagnostics = parse_program(text, infer_locals=True, course=course)
+    Checker(diagnostics, course=course).module(module)
     diagnostics.sort(key=lambda d: (d.line, d.col))
     return module, diagnostics

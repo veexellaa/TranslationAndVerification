@@ -29,12 +29,14 @@ def main():
                         help="путь к JAR для замены встроенного рантайма")
     parser.add_argument("--runtime-asserts", action="store_true")
     parser.add_argument("--no-opt", action="store_true")
+    parser.add_argument("--strict", action="store_true", help="строгие правила исходной грамматики HW2/HW3")
     parser.add_argument("--run", nargs="+", metavar="ARG", help="имя функции и её аргументы")
     opts = parser.parse_args()
     name = opts.class_name or opts.source.stem
     try:
         data = compile_source(opts.source.read_text(encoding="utf-8-sig"), name,
-                              runtime_asserts=opts.runtime_asserts, optimize_ir=not opts.no_opt)
+                              runtime_asserts=opts.runtime_asserts, optimize_ir=not opts.no_opt,
+                              strict=opts.strict)
         opts.out.mkdir(exist_ok=True, parents=True)
         target = opts.out / (name + ".class")
         if target.resolve() == opts.source.resolve():

@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -40,8 +41,28 @@ def describe_char(ch):
     return f"U+{ord(ch):04X}"
 
 
-def tokenize(text, diags):
-    out, raw = [], list(get_lexer().tokens(text, keep_skip=True))
+COURSE_IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+
+
+def course_tokens(text):
+    # Keep offsets intact so diagnostics refer to the original source.
+    masked = re.sub(r"//[^\r\n]*", lambda m: " " * len(m[0]), text)
+    end = 0
+    for token in get_lexer().tokens(masked, keep_skip=True):
+        if token.pos < end:
+            continue
+        if token.lexeme == "→":
+            yield token._replace(kind="ARROW")
+        elif masked.startswith("_", token.pos + len(token.lexeme)) and (name := COURSE_IDENT.match(masked, token.pos)):
+            end = name.end()
+            yield token._replace(kind="IDENT", lexeme=name[0])
+        else:
+            yield token
+
+
+def tokenize(text, diags, *, course=False):
+    raw = list(course_tokens(text) if course else get_lexer().tokens(text, keep_skip=True))
+    out = []
     i = 0
     while i < len(raw):
         t = raw[i]

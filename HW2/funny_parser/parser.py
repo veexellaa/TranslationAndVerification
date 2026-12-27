@@ -49,7 +49,8 @@ class InternalLoopError(RuntimeError):
 
 
 class Parser:
-    def __init__(self, tokens, diags, infer_locals=False):
+    def __init__(self, tokens, diags, infer_locals=False, course=False):
+        self.course = course
         self.infer_locals = infer_locals
         self.toks = tokens
         self.i = 0
@@ -151,6 +152,8 @@ class Parser:
         if self.at("FAT_ARROW"):                     
             self.advance()
             body = self.parse_expr()
+            if self.course:
+                self.accept("SEMI")
             return A.Formula(name.lexeme, params, body, line=first.line, col=first.col)
         return self.parse_fn_tail(first, name.lexeme, params, allow_formula=True)
 
@@ -444,10 +447,10 @@ def _finish(diags):
     return diags
 
 
-def parse_program(text, *, infer_locals=False):
+def parse_program(text, *, infer_locals=False, course=False):
     diags = []
-    toks = tokenize(text, diags)
-    p = Parser(toks, diags, infer_locals)
+    toks = tokenize(text, diags, course=course)
+    p = Parser(toks, diags, infer_locals, course)
     module = A.Module([], line=1, col=1)
     old_limit = sys.getrecursionlimit()
     sys.setrecursionlimit(max(old_limit, 20000))
