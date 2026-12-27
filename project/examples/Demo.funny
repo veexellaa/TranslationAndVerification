@@ -1,0 +1,39 @@
+positive(x:int) => x > 0
+
+divide(a:int, b:int) requires a >= 0 and b > 0
+returns q:int, r:int ensures a == b*q+r and r >= 0 and r < b {
+  q = 0;
+  r = a;
+  while (r >= b) invariant a == b*q+r and r >= 0 {
+    r = r-b;
+    q = q+1;
+  }
+}
+
+useDivide(a:int, b:int) returns value:int uses q,r {
+  q,r = divide(a,b);
+  value = 10*q+r;
+}
+
+factorial(n:int) returns r:int {
+  if (n <= 1) r = 1; else r = n * factorial(n-1);
+}
+
+grow() returns a:int[] {
+  a[0] = 42;
+  a[3] = 17;
+}
+
+copy(a:int[]) returns original:int, updated:int, size:int uses b {
+  b = a;
+  b[0] = 10;
+  original = a[0];
+  updated = b[0];
+  size = length(b);
+}
+
+checked(n:int) returns r:int {
+  assume n >= 0;
+  assert positive(n);
+  r = n;
+}
